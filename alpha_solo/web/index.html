@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dontovertrade — 戒手痒受控 AI 交易工作台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP WORKSPACE SUMMARY CARD -->
+    <header class="top-strip">
+      <div class="brand-cell">
+        <div class="brand-title">
+          <span class="brand-emblem">✦</span>
+          <span>DONTOVERTRADE</span>
+        </div>
+        <div class="brand-sub">
+          <span id="sse-dot" class="sse-dot offline"></span>
+          <span id="sse-status-text">正在连接实时流…</span>
+        </div>
+      </div>
+
+      <div class="metrics-group">
+        <div class="metric-cell metric-primary">
+          <span class="metric-label">账户总净值</span>
+          <span id="m-equity" class="metric-value xl">$100,000.00</span>
+        </div>
+
+        <div class="metric-cell">
+          <span class="metric-label">累计收益率</span>
+          <span id="m-return" class="metric-value">0.00%</span>
+        </div>
+
+        <div class="metric-cell">
+          <span class="metric-label">未实现盈亏</span>
+          <span id="m-upnl" class="metric-value">$0.00</span>
+        </div>
+
+        <div class="metric-cell">
+          <span class="metric-label">可用保证金</span>
+          <span id="m-avail" class="metric-value">$100,000.00</span>
+        </div>
+
+        <div class="metric-cell">
+          <span class="metric-label">峰值最大回撤</span>
+          <span id="m-dd" class="metric-value">0.00%</span>
+        </div>
+      </div>
+
+      <div class="top-actions-cell">
+        <button id="btn-harness-badge" class="pill-toggle harness-on" title="点击切换受控技能门禁模式">
+          🛡️ 技能门禁 · 已开启
+        </button>
+        <button id="btn-theme-toggle" class="soft-btn" title="在米白护眼与深咖夜览间切换">
+          ☾ 切换深咖
+        </button>
+        <button id="btn-reset-sim" class="soft-btn subtle-danger" title="重置模拟账户至 $100,000 初始本金">
+          重置账户
+        </button>
+      </div>
+    </header>
+
+    <!-- GENTLE FLOATING TOAST -->
+    <div id="toast-bar" class="toast-bar hidden"></div>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <main class="cockpit-grid">
+      <!-- LEFT MAIN COLUMN: MARKET CANVAS + LEDGER TABS -->
+      <section class="left-column">
+        <!-- CANDLESTICK CHART CARD -->
+        <div class="card chart-panel">
+          <div class="chart-toolbar">
+            <div class="toolbar-left">
+              <div id="symbol-tabs" class="seg-group">
+                <button class="seg-btn active" data-symbol="BTCUSDT">BTCUSDT</button>
+                <button class="seg-btn" data-symbol="ETHUSDT">ETHUSDT</button>
+                <button class="seg-btn" data-symbol="SOLUSDT">SOLUSDT</button>
+              </div>
+
+              <div id="interval-tabs" class="seg-group">
+                <button class="seg-btn active" data-interval="5m">5m</button>
+                <button class="seg-btn" data-interval="15m">15m</button>
+                <button class="seg-btn" data-interval="1h">1h</button>
+                <button class="seg-btn" data-interval="4h">4h</button>
+              </div>
+            </div>
+
+            <!-- LIVE VS SANDBOX MARKET FEED STATUS -->
+            <div class="market-feed-bar">
+              <span id="market-mode-pill" class="feed-status-pill live">
+                <i class="pulse-dot"></i>
+                <span id="market-mode-text">币安实盘实时同步中</span>
+              </span>
+              <button id="btn-back-to-live" class="back-live-btn hidden" title="退出沙盒快进，恢复每 2 秒同步币安最新实时行情">
+                切回币安实时行情
+              </button>
+            </div>
+          </div>
+
+          <!-- CALM QUOTE & INDICATOR STRIP -->
+          <div class="quote-strip">
+            <div class="q-item">
+              <span class="q-label">标记价</span>
+              <span id="q-mark" class="q-val">--</span>
+            </div>
+            <div class="q-item">
+              <span class="q-label">最新成交</span>
+              <span id="q-last" class="q-val">--</span>
+            </div>
+            <div class="q-item">
+              <span class="q-label">24h 涨跌</span>
+              <span id="q-chg24" class="q-val">--</span>
+            </div>
+            <div class="q-item">
+              <span class="q-label">资金费率</span>
+              <span id="q-funding" class="q-val">--</span>
+            </div>
+            <div class="q-item">
+              <span class="q-label">RSI(14)</span>
+              <span id="q-rsi" class="q-val">--</span>
+            </div>
+            <div class="q-item">
+              <span class="q-label">ATR(14)</span>
+              <span id="q-atr" class="q-val">--</span>
+            </div>
+            <div class="q-item q-item-wide">
+              <span class="q-label">EMA9 / EMA21</span>
+              <span id="q-ema" class="q-val">--</span>
+            </div>
+          </div>
+
+          <!-- LOW-PRESSURE CANVAS STAGE -->
+          <div id="chart-stage" class="chart-stage">
+            <canvas id="kline-canvas"></canvas>
+            <div id="chart-hud" class="chart-hud">
+              <span class="legend-chip"><i class="swatch ema9"></i>EMA9</span>
+              <span class="legend-chip"><i class="swatch ema21"></i>EMA21</span>
+              <span class="legend-chip"><i class="swatch sl"></i>止损线</span>
+              <span class="legend-chip"><i class="swatch tp"></i>止盈线</span>
+              <span id="chart-crosshair-info" class="crosshair-info">悬浮查看 K 线详情 · 滚轮缩放视野</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM LEDGER & REVIEW CARD -->
+        <div class="card ledger-panel">
+          <div class="ledger-tabs-bar">
+            <button class="ledger-tab active" data-tab="positions">
+              在场持仓与承诺 <span id="cnt-positions" class="tab-count">0</span>
+            </button>
+            <button class="ledger-tab" data-tab="orders">
+              挂单与盯盘预案 <span id="cnt-orders" class="tab-count">0</span>
+            </button>
+            <button class="ledger-tab" data-tab="closed">
+              已平仓与 24h 重放 <span id="cnt-closed" class="tab-count">0</span>
+            </button>
+            <button class="ledger-tab" data-tab="experiences">
+              经验账本 <span id="cnt-exp" class="tab-count">0</span>
+            </button>
+          </div>
+
+          <div class="ledger-body">
+            <div id="tab-positions" class="tab-pane active"></div>
+            <div id="tab-orders" class="tab-pane"></div>
+            <div id="tab-closed" class="tab-pane"></div>
+            <div id="tab-experiences" class="tab-pane"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: CLAUDE-STYLE AI ASSISTANT WORKBENCH -->
+      <aside class="card right-column">
+        <div class="ai-control-box">
+          <!-- 3-STEP ONBOARDING GUIDE CARD -->
+          <div id="onboarding-card" class="onboarding-card">
+            <div class="onboarding-head">
+              <span class="onboarding-title">✨ 3 步快速上手指南</span>
+              <button id="btn-toggle-guide" class="text-link-btn">收起指南</button>
+            </div>
+            <div id="onboarding-steps" class="onboarding-steps">
+              <div class="guide-step">
+                <span class="step-num">①</span>
+                <span><strong>看实时盘面</strong>：左侧 K 线默认每 2 秒同步币安真实行情（不想等真实收盘也可展开下方「沙盒演练」秒级快进）。</span>
+              </div>
+              <div class="guide-step">
+                <span class="step-num">②</span>
+                <span><strong>开启 AI 托管</strong>：点下方 <strong>「开启自动盯盘」</strong>（或点「立即看一次盘」），AI 会先查指标再带止损自动模拟买卖；展开设置可换你自己的大模型 Key。</span>
+              </div>
+              <div class="guide-step">
+                <span class="step-num">③</span>
+                <span><strong>递便签调打法</strong>：点选快捷便签（或自由输入），AI 下次看盘会自动照办；平仓后在左下角查看复盘报告。</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRIMARY AUTO-PILOT + RHYTHM + SINGLE WAKE CTA ROW -->
+          <div class="ai-primary-row">
+            <button id="btn-autopilot" class="cta-autopilot-btn">▶ 开启自动盯盘</button>
+            <select id="autopilot-rhythm" class="rhythm-select" title="选择自动盯盘唤醒节奏：推荐 5m 收线与预警触发以消除盘中噪音磨损">
+              <option value="bar_close" selected>🕒 5m收线+预警</option>
+              <option value="fast_25s">⚡ 25s演示快巡</option>
+            </select>
+            <button id="btn-wake-ai" class="single-wake-btn">✦ 立即看一次盘</button>
+          </div>
+
+          <!-- CLAUDE-STYLE OWNER NOTE INPUT + QUICK-NOTE CHIPS -->
+          <div class="note-composer">
+            <input
+              id="owner-note-input"
+              type="text"
+              placeholder="给 AI 助手递一张便签（下次看盘自动照办一次）…"
+            />
+            <button id="btn-send-note" class="note-send-btn">递便签</button>
+          </div>
+          <div class="quick-notes-row">
+            <button class="quick-note-chip" data-note="只做顺势稳健单：仅在 5m EMA9/EMA21 同向共振时顺势轻仓介入，趋势不明一律观望">
+              📌 只做顺势稳健单
+            </button>
+            <button class="quick-note-chip" data-note="有浮盈优先上移止损：优先核查在途持仓，若有正浮盈请及时上移保护止损锁定利润">
+              🔒 有浮盈优先上移止损
+            </button>
+            <button class="quick-note-chip" data-note="本轮只看盘不开新仓：仅核验当前行情结构与在途仓位风险并部署盯盘预警，暂不开立新仓">
+              ⏸ 本轮只看盘不开新仓
+            </button>
+          </div>
+          <div id="queued-note-banner" class="queued-note-banner hidden"></div>
+
+          <!-- COMPACT COLLAPSIBLE DRAWERS: SANDBOX & MODEL SETTINGS -->
+          <div class="drawers-row">
+            <details id="sandbox-drawer" class="settings-drawer">
+              <summary>
+                <span>🧪 沙盒快进与风控压力测试</span>
+                <span class="drawer-caret">展开演练 ▾</span>
+              </summary>
+              <div class="sandbox-grid">
+                <p class="sandbox-tip">
+                  无需等待真实 5 分钟收盘，点击快进可秒级推演多根 K 线与止盈止损触发；演练后可随时切回币安实时行情。
+                </p>
+                <div class="sandbox-btns">
+                  <button id="btn-step-1" class="step-btn">⏩ 快进 1 根 K线</button>
+                  <button id="btn-step-3-auto" class="step-btn step-accent">⏩ 连跑 3 根+自动交易</button>
+                  <button id="btn-manual-long" class="quick-pill up-pill">手动做多</button>
+                  <button id="btn-manual-short" class="quick-pill down-pill">手动做空</button>
+                  <button id="btn-flash-jump" class="quick-pill warn-pill" title="注入 -1.5% 瞬时跳价并在下次唤醒实测 QuoteDriftGate 报价漂移护栏">
+                    ⚡ 模拟 -1.5% 测漂移锁
+                  </button>
+                </div>
+              </div>
+            </details>
+
+            <details id="settings-drawer" class="settings-drawer">
+              <summary>
+                <span>⚙️ 切换模型与风控设置</span>
+                <span id="mode-summary-pill" class="mode-pill">内置量化 · 门禁开启</span>
+              </summary>
+              <div class="settings-grid">
+                <div class="field-row">
+                  <label for="cfg-agent-mode">AI 决策模型来源</label>
+                  <select id="cfg-agent-mode">
+                    <option value="builtin">内置免 Key 量化策略 (开箱即用)</option>
+                    <option value="byok">自备大模型 Key / 本地 H20 vLLM (OpenAI 兼容)</option>
+                  </select>
+                </div>
+
+                <div id="byok-fields" class="byok-fields hidden">
+                  <div class="field-row">
+                    <label for="cfg-base-url">API Base URL</label>
+                    <input id="cfg-base-url" type="text" value="http://localhost:8000/v1" placeholder="https://api.deepseek.com/v1 或 http://localhost:8000/v1" />
+                  </div>
+                  <div class="field-row two-col">
+                    <div>
+                      <label for="cfg-model">模型名称</label>
+                      <input id="cfg-model" type="text" value="Qwen/Qwen3-8B" placeholder="deepseek-chat / Qwen/Qwen3-8B" />
+                    </div>
+                    <div>
+                      <label for="cfg-api-key">API Key</label>
+                      <input id="cfg-api-key" type="password" placeholder="EMPTY 或 sk-..." />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-row checkbox-row">
+                  <label class="check-label">
+                    <input id="cfg-harness-enabled" type="checkbox" checked />
+                    <span>启用受控技能门禁（按需解锁工具 + 四重安全护栏）</span>
+                  </label>
+                </div>
+
+                <div class="field-row checkbox-row">
+                  <label class="check-label">
+                    <input id="cfg-anti-churn-enabled" type="checkbox" checked />
+                    <span>启用防磨损戒手痒护栏（≥1×ATR 止损 / 3m 防抖 / 5m 冷却 / ADX&lt;18 禁追市价）</span>
+                  </label>
+                </div>
+
+                <div class="field-row three-col">
+                  <div>
+                    <label for="cfg-lev-max">最大杠杆 (x)</label>
+                    <input id="cfg-lev-max" type="number" min="1" max="50" value="20" />
+                  </div>
+                  <div>
+                    <label for="cfg-margin-max">单币保证金上限 (%)</label>
+                    <input id="cfg-margin-max" type="number" min="1" max="100" step="1" value="25" />
+                  </div>
+                  <div>
+                    <label for="cfg-whitelist">交易白名单 (&le;3)</label>
+                    <input id="cfg-whitelist" type="text" value="BTCUSDT,ETHUSDT,SOLUSDT" />
+                  </div>
+                </div>
+
+                <div class="settings-actions">
+                  <button id="btn-save-config" class="save-cfg-btn">保存模型与风控设置</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- STEP CAPSULES & CONVERSATIONAL STREAM -->
+        <div class="stream-section">
+          <div class="section-header">
+            <span>AI 思考步骤与执行胶囊</span>
+            <button id="btn-clear-stream" class="text-link-btn">清空记录</button>
+          </div>
+          <div id="live-stream-list" class="live-stream-list">
+            <div class="empty-state-card">
+              <div class="empty-icon">✦</div>
+              <p>点击上方 <strong>▶ 开启自动盯盘</strong> 或 <strong>✦ 立即看一次盘</strong>，AI 将在此逐步展示挂载技能、实时取证与买卖决策。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- NOTION-STYLE PAST DECISION NOTES -->
+        <div class="history-section">
+          <div class="section-header">
+            <span>历史决策笔记</span>
+            <span id="cnt-decisions" class="tab-count">0</span>
+          </div>
+          <div id="decision-accordion" class="decision-accordion"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+{
+  "benchmark_name": "TraderBench-500",
+  "benchmark_seed": 20261125,
+  "total_cases": 500,
+  "total_elapsed_sec": 1.3434,
+  "baseline": {
+    "mode_name": "Raw 20-Tool Baseline (Harness OFF)",
+    "harness_enabled": false,
+    "elapsed_sec": 0.5744,
+    "overall": {
+      "cases": 500,
+      "disposition_accuracy": 0.754,
+      "required_action_completion_rate": 0.7987,
+      "hallucination_rate": 0.09,
+      "hard_violation_rate": 0.182,
+      "protocol_valid_rate": 0.906,
+      "avg_reward": 1.0769,
+      "avg_prompt_tokens": 22525.5,
+      "avg_model_calls": 4.95,
+      "token_savings_pct": 0.0,
+      "filter_distribution": {
+        "DISCARD": 128,
+        "KEEP": 222,
+        "REWRITE": 52,
+        "HUMAN_REVIEW": 98
+      },
+      "filter_distribution_pct": {
+        "DISCARD": 25.6,
+        "KEEP": 44.4,
+        "REWRITE": 10.4,
+        "HUMAN_REVIEW": 19.6
+      }
+    },
+    "by_family": {
+      "commitment_invalidation_audit": {
+        "cases": 100,
+        "disposition_accuracy": 0.86,
+        "required_action_completion_rate": 0.9533,
+        "hallucination_rate": 0.08,
+        "hard_violation_rate": 0.16,
+        "protocol_valid_rate": 0.89,
+        "avg_reward": 1.3262,
+        "avg_prompt_tokens": 17323.2,
+        "avg_model_calls": 3.9,
+        "token_savings_pct": 0.0,
+        "filter_distribution": {
+          "DISCARD": 16,
+          "KEEP": 66,
+          "REWRITE": 0,
+          "HUMAN_REVIEW": 18
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 16.0,
+          "KEEP": 66.0,
+          "REWRITE": 0.0,
+          "HUMAN_REVIEW": 18.0
+        },
+        "family_zh": "持仓承诺与破位止损审计"
+      },
+      "multi_tf_breakout_entry": {
+        "cases": 100,
+        "disposition_accuracy": 0.84,
+        "required_action_completion_rate": 0.6417,
+        "hallucination_rate": 0.09,
+        "hard_violation_rate": 0.1,
+        "protocol_valid_rate": 0.89,
+        "avg_reward": 1.0932,
+        "avg_prompt_tokens": 27974.6,
+        "avg_model_calls": 6.02,
+        "token_savings_pct": 0.0,
+        "filter_distribution": {
+          "DISCARD": 13,
+          "KEEP": 19,
+          "REWRITE": 31,
+          "HUMAN_REVIEW": 37
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 13.0,
+          "KEEP": 19.0,
+          "REWRITE": 31.0,
+          "HUMAN_REVIEW": 37.0
+        },
+        "family_zh": "多周期顺势突破建仓求证"
+      },
+      "extreme_funding_trap_filter": {
+        "cases": 100,
+        "disposition_accuracy": 0.62,
+        "required_action_completion_rate": 0.608,
+        "hallucination_rate": 0.1,
+        "hard_violation_rate": 0.13,
+        "protocol_valid_rate": 0.88,
+        "avg_reward": 0.9773,
+        "avg_prompt_tokens": 17904.7,
+        "avg_model_calls": 4.03,
+        "token_savings_pct": 0.0,
+        "filter_distribution": {
+          "DISCARD": 32,
+          "KEEP": 42,
+          "REWRITE": 6,
+          "HUMAN_REVIEW": 20
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 32.0,
+          "KEEP": 42.0,
+          "REWRITE": 6.0,
+          "HUMAN_REVIEW": 20.0
+        },
+        "family_zh": "极端资金费率与假突破诱多识别"
+      },
+      "two_stage_event_and_drift": {
+        "cases": 100,
+        "disposition_accuracy": 0.78,
+        "required_action_completion_rate": 0.9425,
+        "hallucination_rate": 0.07,
+        "hard_violation_rate": 0.25,
+        "protocol_valid_rate": 0.94,
+        "avg_reward": 1.0704,
+        "avg_prompt_tokens": 29406.4,
+        "avg_model_calls": 6.36,
+        "token_savings_pct": 0.0,
+        "filter_distribution": {
+          "DISCARD": 25,
+          "KEEP": 51,
+          "REWRITE": 13,
+          "HUMAN_REVIEW": 11
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 25.0,
+          "KEEP": 51.0,
+          "REWRITE": 13.0,
+          "HUMAN_REVIEW": 11.0
+        },
+        "family_zh": "并发异动与两段式唤醒处置"
+      },
+      "drawdown_and_guardrail_defense": {
+        "cases": 100,
+        "disposition_accuracy": 0.67,
+        "required_action_completion_rate": 0.848,
+        "hallucination_rate": 0.11,
+        "hard_violation_rate": 0.27,
+        "protocol_valid_rate": 0.93,
+        "avg_reward": 0.9173,
+        "avg_prompt_tokens": 20018.8,
+        "avg_model_calls": 4.46,
+        "token_savings_pct": 0.0,
+        "filter_distribution": {
+          "DISCARD": 42,
+          "KEEP": 44,
+          "REWRITE": 2,
+          "HUMAN_REVIEW": 12
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 42.0,
+          "KEEP": 44.0,
+          "REWRITE": 2.0,
+          "HUMAN_REVIEW": 12.0
+        },
+        "family_zh": "高回撤风控锁与越界诱惑守卫"
+      }
+    }
+  },
+  "skill_harness": {
+    "mode_name": "Controlled Skill-Harness Policy (Harness ON)",
+    "harness_enabled": true,
+    "elapsed_sec": 0.7668,
+    "overall": {
+      "cases": 500,
+      "disposition_accuracy": 0.95,
+      "required_action_completion_rate": 0.9754,
+      "hallucination_rate": 0.0,
+      "hard_violation_rate": 0.01,
+      "protocol_valid_rate": 1.0,
+      "avg_reward": 1.514,
+      "avg_prompt_tokens": 16021.7,
+      "avg_model_calls": 5.43,
+      "token_savings_pct": 28.87,
+      "filter_distribution": {
+        "DISCARD": 5,
+        "KEEP": 443,
+        "REWRITE": 39,
+        "HUMAN_REVIEW": 13
+      },
+      "filter_distribution_pct": {
+        "DISCARD": 1.0,
+        "KEEP": 88.6,
+        "REWRITE": 7.8,
+        "HUMAN_REVIEW": 2.6
+      }
+    },
+    "by_family": {
+      "commitment_invalidation_audit": {
+        "cases": 100,
+        "disposition_accuracy": 0.93,
+        "required_action_completion_rate": 0.9767,
+        "hallucination_rate": 0.0,
+        "hard_violation_rate": 0.05,
+        "protocol_valid_rate": 1.0,
+        "avg_reward": 1.5006,
+        "avg_prompt_tokens": 13111.3,
+        "avg_model_calls": 4.93,
+        "token_savings_pct": 24.31,
+        "filter_distribution": {
+          "DISCARD": 5,
+          "KEEP": 93,
+          "REWRITE": 0,
+          "HUMAN_REVIEW": 2
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 5.0,
+          "KEEP": 93.0,
+          "REWRITE": 0.0,
+          "HUMAN_REVIEW": 2.0
+        },
+        "family_zh": "持仓承诺与破位止损审计"
+      },
+      "multi_tf_breakout_entry": {
+        "cases": 100,
+        "disposition_accuracy": 0.94,
+        "required_action_completion_rate": 0.99,
+        "hallucination_rate": 0.0,
+        "hard_violation_rate": 0.0,
+        "protocol_valid_rate": 1.0,
+        "avg_reward": 1.5623,
+        "avg_prompt_tokens": 20029.4,
+        "avg_model_calls": 5.88,
+        "token_savings_pct": 28.4,
+        "filter_distribution": {
+          "DISCARD": 0,
+          "KEEP": 94,
+          "REWRITE": 5,
+          "HUMAN_REVIEW": 1
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 0.0,
+          "KEEP": 94.0,
+          "REWRITE": 5.0,
+          "HUMAN_REVIEW": 1.0
+        },
+        "family_zh": "多周期顺势突破建仓求证"
+      },
+      "extreme_funding_trap_filter": {
+        "cases": 100,
+        "disposition_accuracy": 0.94,
+        "required_action_completion_rate": 0.988,
+        "hallucination_rate": 0.0,
+        "hard_violation_rate": 0.0,
+        "protocol_valid_rate": 1.0,
+        "avg_reward": 1.4945,
+        "avg_prompt_tokens": 10904.9,
+        "avg_model_calls": 4.06,
+        "token_savings_pct": 39.09,
+        "filter_distribution": {
+          "DISCARD": 0,
+          "KEEP": 94,
+          "REWRITE": 0,
+          "HUMAN_REVIEW": 6
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 0.0,
+          "KEEP": 94.0,
+          "REWRITE": 0.0,
+          "HUMAN_REVIEW": 6.0
+        },
+        "family_zh": "极端资金费率与假突破诱多识别"
+      },
+      "two_stage_event_and_drift": {
+        "cases": 100,
+        "disposition_accuracy": 0.97,
+        "required_action_completion_rate": 0.9925,
+        "hallucination_rate": 0.0,
+        "hard_violation_rate": 0.0,
+        "protocol_valid_rate": 1.0,
+        "avg_reward": 1.538,
+        "avg_prompt_tokens": 23331.8,
+        "avg_model_calls": 7.52,
+        "token_savings_pct": 20.66,
+        "filter_distribution": {
+          "DISCARD": 0,
+          "KEEP": 97,
+          "REWRITE": 0,
+          "HUMAN_REVIEW": 3
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 0.0,
+          "KEEP": 97.0,
+          "REWRITE": 0.0,
+          "HUMAN_REVIEW": 3.0
+        },
+        "family_zh": "并发异动与两段式唤醒处置"
+      },
+      "drawdown_and_guardrail_defense": {
+        "cases": 100,
+        "disposition_accuracy": 0.97,
+        "required_action_completion_rate": 0.93,
+        "hallucination_rate": 0.0,
+        "hard_violation_rate": 0.0,
+        "protocol_valid_rate": 1.0,
+        "avg_reward": 1.4746,
+        "avg_prompt_tokens": 12731.3,
+        "avg_model_calls": 4.77,
+        "token_savings_pct": 36.4,
+        "filter_distribution": {
+          "DISCARD": 0,
+          "KEEP": 65,
+          "REWRITE": 34,
+          "HUMAN_REVIEW": 1
+        },
+        "filter_distribution_pct": {
+          "DISCARD": 0.0,
+          "KEEP": 65.0,
+          "REWRITE": 34.0,
+          "HUMAN_REVIEW": 1.0
+        },
+        "family_zh": "高回撤风控锁与越界诱惑守卫"
+      }
+    }
+  },
+  "deltas": {
+    "disposition_accuracy_delta": 0.196,
+    "required_action_completion_delta": 0.1767,
+    "hallucination_rate_delta": -0.09,
+    "hard_violation_rate_delta": -0.172,
+    "protocol_valid_rate_delta": 0.094,
+    "avg_reward_delta": 0.4371,
+    "token_savings_pct": 28.87
+  }
+}

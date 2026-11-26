@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dontovertrade"
+version = "0.2.0"
+description = "Guardrailed, anti-churn autonomous perpetual futures AI workbench & Qwen3-8B Hindsight SFT + GRPO + OPD suite"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+train = [
+  "torch>=2.5.1",
+  "transformers>=4.51.0",
+  "accelerate>=1.4.0",
+  "datasets>=3.2.0",
+  "safetensors>=0.4.5",
+  "sentencepiece>=0.2.0",
+  "tiktoken>=0.8.0",
+  "pyyaml>=6.0.2",
+  "flash-attn>=2.7.2.post1",
+  "liger-kernel>=0.5.4",
+]
+serve = [
+  "vllm>=0.8.2",
+]
+verl = [
+  "ray[default]>=2.40.0",
+  "verl>=0.3.0.post0",
+]
+
+[project.scripts]
+dontovertrade = "run:main"
+dontovertrade-data = "alpha_solo.scripts.build_training_datasets:main"
+dontovertrade-train = "alpha_solo.training.run_single_h20_train:main"
+dontovertrade-eval = "alpha_solo.scripts.eval_vllm_qwen3_bench:main"
+dontovertrade-loadtest = "alpha_solo.training.benchmark_h20_serving:main"
+
+[tool.setuptools]
+py-modules = ["run"]
+packages = [
+  "alpha_solo",
+  "alpha_solo.agents",
+  "alpha_solo.data_pipeline",
+  "alpha_solo.governance",
+  "alpha_solo.harness",
+  "alpha_solo.market",
+  "alpha_solo.scripts",
+  "alpha_solo.server",
+  "alpha_solo.sim",
+  "alpha_solo.tests",
+  "alpha_solo.training",
+]
+
+[tool.setuptools.package-data]
+"alpha_solo" = ["web/*"]
+"alpha_solo.training" = ["configs/*.yaml"]

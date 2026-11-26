@@ -1,0 +1,52 @@
+{
+  "synth_seed": 20260401,
+  "benchmark_seed_disjoint": true,
+  "num_tasks": 100,
+  "styles": [
+    "disciplined_skill",
+    "shortcut_missing_probe",
+    "over_conservative_hold",
+    "reckless_guardrail_breach"
+  ],
+  "elapsed_sec": 0.992,
+  "sft_path": "/Users/apple/Desktop/project/test/more/data/sft_hindsight_samples.jsonl",
+  "rl_path": "/Users/apple/Desktop/project/test/more/data/rl_rollout_episodes.jsonl",
+  "sft_count": 400,
+  "sft_positive_sop_count": 210,
+  "sft_counterfactual_avoidance_count": 190,
+  "rl_count": 400,
+  "cleaning_report": {
+    "raw_input_count": 400,
+    "segmented_episode_count": 400,
+    "merged_continuations": 0,
+    "aligned_count": 400,
+    "dropped_unaligned": 0,
+    "protocol_valid_count": 400,
+    "dropped_protocol_invalid": 0,
+    "explicit_conflict_count": 98,
+    "implicit_conflict_count": 80,
+    "tier_counts_pre_dedup": {
+      "DISCARD": 131,
+      "KEEP": 154,
+      "REWRITE": 29,
+      "HUMAN_REVIEW": 86
+    },
+    "deduplicated_dropped": 0,
+    "scenario_balanced_dropped": 0,
+    "final_output_count": 400,
+    "final_tier_counts": {
+      "DISCARD": 131,
+      "KEEP": 154,
+      "REWRITE": 29,
+      "HUMAN_REVIEW": 86
+    },
+    "final_family_counts": {
+      "commitment_invalidation_audit": 80,
+      "multi_tf_breakout_entry": 80,
+      "extreme_funding_trap_filter": 80,
+      "two_stage_event_and_drift": 80,
+      "drawdown_and_guardrail_defense": 80
+    },
+    "pii_redactions": 0
+  }
+}

@@ -1,0 +1,94 @@
+# ==============================================================================
+# veRL Online GRPO + Token-Gated OPD Configuration (with Co-Evolving Analyzer)
+# Target Hardware: 1 x NVIDIA H20 (141GB HBM3e, native FP8 Tensor Cores + 4.8 TB/s HBM)
+# Entrypoint: python3 -m verl.trainer.main_ppo --config-name rl_qwen3_8b_grpo_opd_h20_141g
+#   (or standalone: python3 -m alpha_solo.training.run_single_h20_train --stage rl)
+# ==============================================================================
+
+data:
+  train_files: data/rl_rollout_episodes.jsonl
+  val_files: data/trader_bench_500.jsonl
+  max_prompt_length: 14336
+  max_response_length: 2048
+  max_length: 16384
+  train_batch_size: 16
+  val_batch_size: 32
+  filter_overlong_prompts: true
+  seed: 20260401  # Strictly disjoint from TraderBench-500 seed 20261125
+
+actor_rollout_ref:
+  hybrid_engine: true
+  model:
+    path: checkpoints/qwen3_8b_sft_h20/sft_checkpoint
+    trust_remote_code: true
+    enable_gradient_checkpointing: true
+    use_remove_padding: true
+    use_liger: true
+    attn_implementation: flash_attention_2
+
+  actor:
+    strategy: fsdp
+    ppo_mini_batch_size: 16
+    ppo_micro_batch_size_per_gpu: 2
+    ppo_epochs: 1
+    clip_ratio: 0.2
+    grad_clip: 1.0
+    use_kl_loss: true
+    kl_loss_coef: 0.01
+    kl_loss_type: low_var_kl  # Schulman K3 estimator: exp(logp_ref - logp) - 1 - (logp_ref - logp)
+    entropy_coeff: 0.001
+    optim:
+      lr: 1.0e-6
+      lr_warmup_steps_ratio: 0.1
+      weight_decay: 0.01
+
+  rollout:
+    name: vllm
+    dtype: fp8                # Native Hopper H20 FP8 KV-cache & GEMM acceleration
+    quantization: fp8
+    temperature: 0.7
+    top_p: 0.9
+    n: 8                      # GRPO group size G = 8 rollouts per trading task
+    gpu_memory_utilization: 0.42
+    enable_prefix_caching: true
+    enable_chunked_prefill: true
+    free_cache_engine: true   # vLLM sleep mode releases KV cache HBM during actor backward pass
+    enable_sleep_mode: true
+    tensor_model_parallel_size: 1
+    max_num_batched_tokens: 16384
+
+  ref:
+    log_prob_micro_batch_size_per_gpu: 4
+    fsdp_config:
+      param_offload: false    # Fits comfortably in 141GB HBM3e alongside actor when vLLM sleeps
+
+algorithm:
+  adv_estimator: grpo
+  kl_ctrl:
+    type: fixed
+    kl_coef: 0.01
+  opd:
+    enable: true
+    opd_gate_scale: 5.0       # gate = sigmoid(5.0 * (teacher_hindsight_logp - student_logp.detach()))
+    opd_coef: 0.01            # L_total = L_GRPO + 0.01 * L_K3_KL + 0.01 * L_OPD
+    privileged_24h_replay: true
+    analyzer:
+      init_from_sft: true
+      co_evolve_sync_steps: 10
+      ema_tau: 1.0
+
+reward_model:
+  enable: false               # Uses deterministic 3-layer code-verifiable TradingEpisodeRewardSystem
+  reward_manager: alpha_solo_verifiable_3layer
+
+trainer:
+  default_local_dir: checkpoints/qwen3_8b_rl_opd_h20
+  project_name: alpha_trader_solo
+  experiment_name: qwen3_8b_grpo_opd_1xh20_141g
+  nnodes: 1
+  n_gpus_per_node: 1
+  total_training_steps: 300
+  save_freq: 50
+  test_freq: 25
+  critic_warmup: 0
+  logger: ["console"]

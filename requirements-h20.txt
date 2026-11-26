@@ -1,0 +1,28 @@
+# ==============================================================================
+# dontovertrade: Single 1 x NVIDIA H20 (141GB HBM3e) Training & Serving Deps
+#
+# NOTE:
+# - The local Web Cockpit (`python3 run.py`), `TraderBench-500` evaluation,
+#   7-step dataset synthesis/cleaning, and unit test suite require ZERO pip
+#   dependencies (100% Python 3.10+ standard library).
+# - Install this file ONLY on the NVIDIA H20 (CUDA 12.4+ / Hopper sm_90a) server
+#   for full-parameter Qwen3-8B SFT, online GRPO + OPD RL, and vLLM FP8 serving.
+# ==============================================================================
+
+torch>=2.5.1
+transformers>=4.51.0
+accelerate>=1.4.0
+datasets>=3.2.0
+safetensors>=0.4.5
+sentencepiece>=0.2.0
+tiktoken>=0.8.0
+pyyaml>=6.0.2
+
+# Hopper H20 FlashAttention-2 & Liger Fused Kernel Acceleration (RMSNorm/SwiGLU/FusedCE)
+flash-attn>=2.7.2.post1
+liger-kernel>=0.5.4
+
+# Production FP8 + Automatic Prefix Caching (APC) Serving & Optional Distributed veRL
+vllm>=0.8.2
+ray[default]>=2.40.0
+verl>=0.3.0.post0
