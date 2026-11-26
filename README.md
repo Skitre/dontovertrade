@@ -1,5 +1,7 @@
 # dontovertrade
 
+**[English](README.md) | [简体中文](README_zh-CN.md)**
+
 > **Guardrailed, Anti-Churn Autonomous Perpetual Futures AI Workbench & `Qwen3-8B` `Hindsight SFT + GRPO + OPD` Suite**
 
 `dontovertrade` (core package `alpha_solo`) is a zero-login, single-user autonomous perpetual futures trading system built around one hard lesson from live markets: **unguarded LLM traders don't usually blow up in one shot — they bleed to death by intra-bar overtrading, narrow noise stop-outs, and round-trip Taker fees.**
